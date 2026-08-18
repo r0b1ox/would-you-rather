@@ -1,0 +1,800 @@
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Bangers&family=Oswald:wght@400;700&family=Press+Start+2P&display=swap');
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  #wyr-root {
+    min-height: 600px;
+    background: #0a0a1a;
+    font-family: 'Oswald', sans-serif;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Animated BG */
+  #wyr-root::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,255,0,0.03) 2px, rgba(0,255,0,0.03) 4px);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ===== KEY SCREEN ===== */
+  #key-screen {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: #0a0a1a;
+    z-index: 100;
+    gap: 20px;
+    padding: 24px;
+  }
+
+  .key-title {
+    font-family: 'Bangers', cursive;
+    font-size: 42px;
+    color: #ff6600;
+    text-shadow: 0 0 20px #ff6600, 3px 3px 0 #990000;
+    letter-spacing: 3px;
+    text-align: center;
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { text-shadow: 0 0 20px #ff6600, 3px 3px 0 #990000; }
+    50% { text-shadow: 0 0 40px #ff9900, 3px 3px 0 #990000; }
+  }
+
+  .key-subtitle {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 9px;
+    color: #00ff00;
+    text-align: center;
+    line-height: 1.8;
+  }
+
+  .key-box {
+    background: #111;
+    border: 3px solid #ff6600;
+    border-radius: 8px;
+    padding: 24px 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    width: 100%;
+    max-width: 380px;
+    box-shadow: 0 0 30px rgba(255,102,0,0.4), inset 0 0 20px rgba(255,102,0,0.05);
+  }
+
+  .key-label {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 8px;
+    color: #888;
+    letter-spacing: 1px;
+  }
+
+  #key-input {
+    background: #000;
+    border: 2px solid #444;
+    border-radius: 4px;
+    color: #00ff00;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 13px;
+    padding: 10px 14px;
+    outline: none;
+    letter-spacing: 3px;
+    width: 100%;
+    transition: border-color 0.2s;
+  }
+
+  #key-input:focus { border-color: #ff6600; box-shadow: 0 0 10px rgba(255,102,0,0.4); }
+  #key-input.error { border-color: #ff0000; animation: shake 0.4s ease; }
+
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    20%, 60% { transform: translateX(-8px); }
+    40%, 80% { transform: translateX(8px); }
+  }
+
+  #key-error {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 7px;
+    color: #ff0000;
+    text-align: center;
+    min-height: 14px;
+    letter-spacing: 1px;
+  }
+
+  #key-btn {
+    background: linear-gradient(180deg, #ff8800 0%, #cc5500 100%);
+    border: none;
+    border-radius: 6px;
+    color: #fff;
+    font-family: 'Bangers', cursive;
+    font-size: 22px;
+    letter-spacing: 2px;
+    padding: 10px;
+    cursor: pointer;
+    width: 100%;
+    border-bottom: 4px solid #882200;
+    transition: transform 0.1s, border-bottom 0.1s;
+  }
+
+  #key-btn:hover { filter: brightness(1.1); }
+  #key-btn:active { transform: translateY(3px); border-bottom: 1px solid #882200; }
+
+  .key-stars {
+    font-size: 22px;
+    color: #ffcc00;
+    letter-spacing: 4px;
+    animation: spin-stars 4s linear infinite;
+  }
+
+  @keyframes spin-stars {
+    0% { letter-spacing: 4px; }
+    50% { letter-spacing: 8px; }
+    100% { letter-spacing: 4px; }
+  }
+
+  /* ===== MAIN GAME ===== */
+  #game-screen {
+    display: none;
+    flex-direction: column;
+    min-height: 600px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .site-header {
+    background: linear-gradient(180deg, #1a0000 0%, #330000 50%, #1a0000 100%);
+    border-bottom: 4px solid #ff6600;
+    padding: 12px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .site-logo {
+    font-family: 'Bangers', cursive;
+    font-size: 36px;
+    color: #ff6600;
+    text-shadow: 2px 2px 0 #000, 0 0 20px #ff3300;
+    letter-spacing: 2px;
+  }
+
+  .site-logo span { color: #ffcc00; }
+
+  .site-counter {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 8px;
+    color: #00ff00;
+    background: #000;
+    border: 2px solid #00ff00;
+    border-radius: 4px;
+    padding: 6px 10px;
+    text-align: center;
+    line-height: 1.7;
+  }
+
+  .progress-bar-wrap {
+    height: 8px;
+    background: #111;
+    border-bottom: 2px solid #ff6600;
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #ff6600, #ffcc00);
+    transition: width 0.4s ease;
+  }
+
+  .q-area {
+    flex: 1;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .q-number {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 8px;
+    color: #888;
+    letter-spacing: 1px;
+  }
+
+  .q-text {
+    font-family: 'Bangers', cursive;
+    font-size: 28px;
+    color: #fff;
+    text-align: center;
+    text-shadow: 1px 1px 0 #000;
+    letter-spacing: 1px;
+    line-height: 1.2;
+    max-width: 580px;
+    padding: 0 8px;
+  }
+
+  .choices {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    width: 100%;
+    max-width: 600px;
+  }
+
+  .vs-badge {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+  }
+
+  .vs-line { flex: 1; height: 2px; background: #333; }
+
+  .vs-text {
+    font-family: 'Bangers', cursive;
+    font-size: 22px;
+    color: #ff6600;
+    text-shadow: 1px 1px 0 #000;
+  }
+
+  .choice-btn {
+    background: linear-gradient(180deg, #1a1a3a 0%, #0d0d22 100%);
+    border: 3px solid #4444aa;
+    border-radius: 10px;
+    color: #fff;
+    font-family: 'Oswald', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    padding: 18px 14px;
+    cursor: pointer;
+    text-align: center;
+    transition: transform 0.1s, border-color 0.2s, background 0.2s;
+    line-height: 1.3;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .choice-btn:hover {
+    border-color: #ff6600;
+    background: linear-gradient(180deg, #2a1a0a 0%, #1a0d00 100%);
+    transform: scale(1.03);
+  }
+
+  .choice-btn:active { transform: scale(0.97); }
+
+  .choice-btn.picked-a {
+    border-color: #ff6600;
+    background: linear-gradient(180deg, #3a1a00 0%, #220d00 100%);
+    animation: flash-pick 0.3s ease;
+  }
+
+  .choice-btn.picked-b {
+    border-color: #0099ff;
+    background: linear-gradient(180deg, #001a3a 0%, #000d22 100%);
+    animation: flash-pick 0.3s ease;
+  }
+
+  @keyframes flash-pick {
+    0% { filter: brightness(2); }
+    100% { filter: brightness(1); }
+  }
+
+  .stat-bar-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    width: 100%;
+    max-width: 600px;
+  }
+
+  .stat-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 7px;
+  }
+
+  .stat-label { color: #aaa; min-width: 80px; text-align: right; }
+  .stat-label-b { color: #aaa; min-width: 80px; }
+
+  .stat-bar {
+    flex: 1;
+    height: 18px;
+    background: #111;
+    border: 1px solid #333;
+    border-radius: 3px;
+    overflow: hidden;
+    display: flex;
+  }
+
+  .stat-fill-a {
+    height: 100%;
+    background: linear-gradient(90deg, #ff6600, #ffaa00);
+    transition: width 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding-right: 4px;
+    font-size: 6px;
+    color: #000;
+    font-weight: 700;
+    font-family: 'Press Start 2P', monospace;
+    min-width: 0;
+  }
+
+  .stat-fill-b {
+    height: 100%;
+    background: linear-gradient(90deg, #0066cc, #00aaff);
+    transition: width 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+    display: flex;
+    align-items: center;
+    padding-left: 4px;
+    font-size: 6px;
+    color: #000;
+    font-weight: 700;
+    font-family: 'Press Start 2P', monospace;
+    min-width: 0;
+  }
+
+  .nav-btns {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: center;
+    padding: 0 20px 20px;
+  }
+
+  .nav-btn {
+    background: linear-gradient(180deg, #333 0%, #111 100%);
+    border: 2px solid #555;
+    border-radius: 6px;
+    color: #ccc;
+    font-family: 'Bangers', cursive;
+    font-size: 18px;
+    letter-spacing: 1px;
+    padding: 8px 20px;
+    cursor: pointer;
+    border-bottom: 3px solid #222;
+    transition: transform 0.1s;
+  }
+
+  .nav-btn:hover { filter: brightness(1.3); }
+  .nav-btn:active { transform: translateY(2px); border-bottom: 1px solid #222; }
+
+  .nav-btn.next-btn {
+    background: linear-gradient(180deg, #ff8800 0%, #cc5500 100%);
+    border-color: #ff6600;
+    color: #fff;
+    font-size: 20px;
+    border-bottom-color: #882200;
+  }
+
+  /* end screen */
+  #end-screen {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    padding: 30px 20px;
+    min-height: 500px;
+    z-index: 1;
+  }
+
+  .end-title {
+    font-family: 'Bangers', cursive;
+    font-size: 52px;
+    color: #ffcc00;
+    text-shadow: 3px 3px 0 #ff6600, 6px 6px 0 #990000;
+    text-align: center;
+    letter-spacing: 3px;
+  }
+
+  .end-score {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 10px;
+    color: #00ff00;
+    text-align: center;
+    line-height: 2;
+  }
+
+  .end-stars {
+    font-size: 36px;
+    letter-spacing: 6px;
+    animation: spin-stars 3s linear infinite;
+  }
+
+  .play-again {
+    background: linear-gradient(180deg, #ff8800 0%, #cc5500 100%);
+    border: none;
+    border-radius: 8px;
+    color: #fff;
+    font-family: 'Bangers', cursive;
+    font-size: 28px;
+    letter-spacing: 2px;
+    padding: 14px 40px;
+    cursor: pointer;
+    border-bottom: 5px solid #882200;
+    transition: transform 0.1s;
+    animation: pulse 2s infinite;
+  }
+
+  .play-again:hover { filter: brightness(1.1); }
+  .play-again:active { transform: translateY(4px); border-bottom: 1px solid #882200; }
+
+  .ticker {
+    width: 100%;
+    background: #ff6600;
+    color: #000;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 8px;
+    padding: 5px 0;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+
+  .ticker-inner {
+    display: inline-block;
+    animation: ticker-scroll 30s linear infinite;
+    padding-left: 100%;
+  }
+
+  @keyframes ticker-scroll {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-100%); }
+  }
+</style>
+
+<div id="wyr-root">
+
+  <!-- KEY SCREEN -->
+  <div id="key-screen">
+    <div class="key-stars">★ ★ ★ ★ ★</div>
+    <div class="key-title">WOULD YOU RATHER?</div>
+    <div class="key-subtitle">THE ULTIMATE QUIZ<br>v2.0 © 2010 WYR GAMES</div>
+    <div class="key-box">
+      <div class="key-label">ENTER YOUR ACCESS KEY:</div>
+      <input id="key-input" type="text" placeholder="XXXX-XXXX" maxlength="8" autocomplete="off" spellcheck="false" />
+      <div id="key-error"></div>
+      <button id="key-btn" onclick="checkKey()">► ENTER SITE ◄</button>
+    </div>
+    <div class="key-label" style="color:#555; font-size:7px; text-align:center;">DON'T HAVE A KEY? TOO BAD LOL</div>
+    <div class="key-stars" style="font-size:14px; color:#ff6600;">♦ ♦ ♦ ♦ ♦</div>
+  </div>
+
+  <!-- GAME SCREEN -->
+  <div id="game-screen">
+    <div class="ticker"><span class="ticker-inner">★ WOULD YOU RATHER? ★ THE #1 QUIZ SITE ON THE WEB ★ OVER 1,000,000 PLAYERS ★ NEW QUESTIONS ADDED DAILY ★ TELL YOUR FRIENDS ★ ADD US ON MYSPACE ★ WOULD YOU RATHER? ★</span></div>
+    <div class="site-header">
+      <div class="site-logo">WOULD<span>U</span>RATHER<span>.com</span></div>
+      <div class="site-counter" id="q-counter">Q 1 / 50<br>SCORE: 0</div>
+    </div>
+    <div class="progress-bar-wrap"><div class="progress-bar-fill" id="prog-bar" style="width:2%"></div></div>
+
+    <div class="q-area" id="q-area">
+      <div class="q-number" id="q-num">QUESTION 1 OF 50</div>
+      <div class="q-text" id="q-text">Loading...</div>
+
+      <div class="choices">
+        <button class="choice-btn" id="btn-a" onclick="pick('a')">...</button>
+        <div class="vs-badge"><div class="vs-line"></div><div class="vs-text">VS</div><div class="vs-line"></div></div>
+        <button class="choice-btn" id="btn-b" onclick="pick('b')">...</button>
+      </div>
+
+      <div class="stat-bar-wrap" id="stats-wrap" style="display:none">
+        <div class="stat-row">
+          <div class="stat-label" id="stat-a-label">--%</div>
+          <div class="stat-bar">
+            <div class="stat-fill-a" id="stat-fill-a" style="width:0%"></div>
+            <div class="stat-fill-b" id="stat-fill-b" style="width:0%"></div>
+          </div>
+          <div class="stat-label-b" id="stat-b-label">--%</div>
+        </div>
+        <div style="text-align:center; font-family:'Press Start 2P',monospace; font-size:7px; color:#555;" id="stat-votes">0 VOTES</div>
+      </div>
+    </div>
+
+    <div class="nav-btns">
+      <button class="nav-btn" onclick="prevQ()">◄ PREV</button>
+      <button class="nav-btn next-btn" id="next-btn" onclick="nextQ()">NEXT ►</button>
+      <button class="nav-btn" onclick="skipQ()" style="color:#ff6600; border-color:#ff6600;">SKIP</button>
+    </div>
+  </div>
+
+  <!-- END SCREEN -->
+  <div id="end-screen">
+    <div class="ticker"><span class="ticker-inner">★ YOU FINISHED ALL 50 QUESTIONS! ★ EPIC WIN ★ COME BACK TOMORROW FOR MORE ★ TELL YOUR FRIENDS ★ ADD US ON MYSPACE ★</span></div>
+    <div class="end-title">GAME OVER!</div>
+    <div class="end-stars">★★★★★</div>
+    <div class="end-score" id="end-score">YOU ANSWERED 50/50 QUESTIONS<br><br>THANKS FOR PLAYING!</div>
+    <button class="play-again" onclick="resetGame()">► PLAY AGAIN ◄</button>
+  </div>
+
+</div>
+
+<script>
+const QUESTIONS = [
+  { q: "Would you rather be able to fly OR be invisible?", a: "Fly", b: "Be Invisible", sa: 61, sb: 39 },
+  { q: "Would you rather eat only pizza forever OR eat only tacos forever?", a: "Only Pizza", b: "Only Tacos", sa: 54, sb: 46 },
+  { q: "Would you rather have super strength OR super speed?", a: "Super Strength", b: "Super Speed", sa: 43, sb: 57 },
+  { q: "Would you rather live without music OR live without TV?", a: "No Music", b: "No TV", sa: 28, sb: 72 },
+  { q: "Would you rather be a famous singer OR a famous actor?", a: "Famous Singer", b: "Famous Actor", sa: 48, sb: 52 },
+  { q: "Would you rather always be hot OR always be cold?", a: "Always Hot", b: "Always Cold", sa: 37, sb: 63 },
+  { q: "Would you rather have a pet dinosaur OR a pet dragon?", a: "Pet Dinosaur", b: "Pet Dragon", sa: 31, sb: 69 },
+  { q: "Would you rather be the funniest person OR the smartest person?", a: "Funniest Person", b: "Smartest Person", sa: 44, sb: 56 },
+  { q: "Would you rather travel to the past OR travel to the future?", a: "Travel to Past", b: "Travel to Future", sa: 55, sb: 45 },
+  { q: "Would you rather be able to talk to animals OR speak all languages?", a: "Talk to Animals", b: "Speak All Languages", sa: 58, sb: 42 },
+  { q: "Would you rather lose your phone OR lose your wallet?", a: "Lose Phone", b: "Lose Wallet", sa: 34, sb: 66 },
+  { q: "Would you rather fight 100 duck-sized horses OR 1 horse-sized duck?", a: "100 Duck-Sized Horses", b: "1 Horse-Sized Duck", sa: 62, sb: 38 },
+  { q: "Would you rather never use social media again OR never watch movies again?", a: "No Social Media", b: "No Movies", sa: 71, sb: 29 },
+  { q: "Would you rather be able to read minds OR see the future?", a: "Read Minds", b: "See the Future", sa: 53, sb: 47 },
+  { q: "Would you rather always win at board games OR always win at video games?", a: "Win Board Games", b: "Win Video Games", sa: 22, sb: 78 },
+  { q: "Would you rather be super rich but ugly OR average-looking but broke?", a: "Rich & Ugly", b: "Average & Broke", sa: 67, sb: 33 },
+  { q: "Would you rather have unlimited food OR unlimited money?", a: "Unlimited Food", b: "Unlimited Money", sa: 11, sb: 89 },
+  { q: "Would you rather be a ninja OR a pirate?", a: "Ninja", b: "Pirate", sa: 49, sb: 51 },
+  { q: "Would you rather explore space OR explore the deep ocean?", a: "Explore Space", b: "Explore the Ocean", sa: 59, sb: 41 },
+  { q: "Would you rather have a personal chef OR a personal driver?", a: "Personal Chef", b: "Personal Driver", sa: 74, sb: 26 },
+  { q: "Would you rather be stranded on an island alone OR with someone you hate?", a: "Alone", b: "With Someone You Hate", sa: 56, sb: 44 },
+  { q: "Would you rather give up YouTube OR give up Netflix?", a: "Give Up YouTube", b: "Give Up Netflix", sa: 38, sb: 62 },
+  { q: "Would you rather always tell the truth OR be able to lie freely?", a: "Always Truth", b: "Lie Freely", sa: 60, sb: 40 },
+  { q: "Would you rather have no eyebrows OR have a unibrow?", a: "No Eyebrows", b: "Unibrow", sa: 45, sb: 55 },
+  { q: "Would you rather live in a haunted house OR in the middle of the woods?", a: "Haunted House", b: "Middle of the Woods", sa: 52, sb: 48 },
+  { q: "Would you rather have Wolverine's claws OR Batman's gadgets?", a: "Wolverine's Claws", b: "Batman's Gadgets", sa: 33, sb: 67 },
+  { q: "Would you rather never age past 20 OR get $10 million at age 60?", a: "Never Age Past 20", b: "$10M at Age 60", sa: 69, sb: 31 },
+  { q: "Would you rather eat a bug OR eat a worm?", a: "Eat a Bug", b: "Eat a Worm", sa: 57, sb: 43 },
+  { q: "Would you rather be able to teleport OR time travel?", a: "Teleport", b: "Time Travel", sa: 46, sb: 54 },
+  { q: "Would you rather only be able to whisper OR only be able to shout?", a: "Only Whisper", b: "Only Shout", sa: 65, sb: 35 },
+  { q: "Would you rather have free Starbucks for life OR free Amazon Prime for life?", a: "Free Starbucks", b: "Free Amazon Prime", sa: 29, sb: 71 },
+  { q: "Would you rather have your Google search history made public OR your camera roll?", a: "Search History", b: "Camera Roll", sa: 41, sb: 59 },
+  { q: "Would you rather be a superhero with a lame power OR a villain with an awesome power?", a: "Lame Superhero", b: "Awesome Villain", sa: 36, sb: 64 },
+  { q: "Would you rather eat only sweet foods OR only savory foods?", a: "Only Sweet", b: "Only Savory", sa: 48, sb: 52 },
+  { q: "Would you rather have 10 best friends OR 1 perfect best friend?", a: "10 Best Friends", b: "1 Perfect Friend", sa: 43, sb: 57 },
+  { q: "Would you rather live in the Harry Potter world OR the Star Wars world?", a: "Harry Potter", b: "Star Wars", sa: 55, sb: 45 },
+  { q: "Would you rather always be overdressed OR always be underdressed?", a: "Always Overdressed", b: "Always Underdressed", sa: 61, sb: 39 },
+  { q: "Would you rather find true love OR win the lottery?", a: "True Love", b: "Win the Lottery", sa: 53, sb: 47 },
+  { q: "Would you rather be the best player on a losing team OR worst player on a winning team?", a: "Best on Losing Team", b: "Worst on Winning Team", sa: 48, sb: 52 },
+  { q: "Would you rather have hiccups for the rest of your life OR always feel like you need to sneeze?", a: "Hiccups Forever", b: "Always About to Sneeze", sa: 31, sb: 69 },
+  { q: "Would you rather know when you're going to die OR how you're going to die?", a: "Know WHEN", b: "Know HOW", sa: 44, sb: 56 },
+  { q: "Would you rather only eat at McDonald's OR only eat at Subway for a year?", a: "McDonald's Only", b: "Subway Only", sa: 58, sb: 42 },
+  { q: "Would you rather be a vampire OR a werewolf?", a: "Vampire", b: "Werewolf", sa: 66, sb: 34 },
+  { q: "Would you rather have the ability to never sleep OR never feel hungry?", a: "Never Need Sleep", b: "Never Feel Hungry", sa: 72, sb: 28 },
+  { q: "Would you rather have your dream job but low salary OR a boring job but be rich?", a: "Dream Job, Low Pay", b: "Boring Job, Rich", sa: 51, sb: 49 },
+  { q: "Would you rather live in a world without pain OR without fear?", a: "No Pain", b: "No Fear", sa: 39, sb: 61 },
+  { q: "Would you rather be able to pause life OR rewind life?", a: "Pause Life", b: "Rewind Life", sa: 47, sb: 53 },
+  { q: "Would you rather be famous after death OR obscure during life?", a: "Famous After Death", b: "Successful Now", sa: 34, sb: 66 },
+  { q: "Would you rather speak every language OR play every instrument?", a: "Speak All Languages", b: "Play All Instruments", sa: 62, sb: 38 },
+  { q: "Would you rather end world hunger OR end world violence?", a: "End World Hunger", b: "End World Violence", sa: 46, sb: 54 },
+];
+
+const CORRECT = "WYR-8785";
+let current = 0;
+let answered = [];
+let score = 0;
+
+function playClick() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.connect(g);
+    g.connect(ctx.destination);
+    o.type = 'square';
+    o.frequency.setValueAtTime(880, ctx.currentTime);
+    o.frequency.exponentialRampToValueAtTime(440, ctx.currentTime + 0.06);
+    g.gain.setValueAtTime(0.15, ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.1);
+    o.start();
+    o.stop(ctx.currentTime + 0.1);
+  } catch(e) {}
+}
+
+function playError() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.connect(g);
+    g.connect(ctx.destination);
+    o.type = 'sawtooth';
+    o.frequency.setValueAtTime(200, ctx.currentTime);
+    o.frequency.exponentialRampToValueAtTime(80, ctx.currentTime + 0.3);
+    g.gain.setValueAtTime(0.2, ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.3);
+    o.start();
+    o.stop(ctx.currentTime + 0.3);
+  } catch(e) {}
+}
+
+function playSuccess() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    [523, 659, 784, 1047].forEach((freq, i) => {
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.connect(g); g.connect(ctx.destination);
+      o.type = 'sine';
+      o.frequency.value = freq;
+      g.gain.setValueAtTime(0, ctx.currentTime + i * 0.1);
+      g.gain.linearRampToValueAtTime(0.15, ctx.currentTime + i * 0.1 + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.1 + 0.2);
+      o.start(ctx.currentTime + i * 0.1);
+      o.stop(ctx.currentTime + i * 0.1 + 0.3);
+    });
+  } catch(e) {}
+}
+
+function playPick() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.connect(g); g.connect(ctx.destination);
+    o.type = 'sine';
+    o.frequency.setValueAtTime(660, ctx.currentTime);
+    o.frequency.exponentialRampToValueAtTime(990, ctx.currentTime + 0.08);
+    g.gain.setValueAtTime(0.18, ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.12);
+    o.start();
+    o.stop(ctx.currentTime + 0.12);
+  } catch(e) {}
+}
+
+function checkKey() {
+  playClick();
+  const val = document.getElementById('key-input').value.toUpperCase().trim();
+  const inp = document.getElementById('key-input');
+  const err = document.getElementById('key-error');
+  if (val === CORRECT) {
+    playSuccess();
+    document.getElementById('key-screen').style.display = 'none';
+    document.getElementById('game-screen').style.display = 'flex';
+    document.getElementById('game-screen').style.flexDirection = 'column';
+    loadQ(0);
+  } else {
+    playError();
+    inp.classList.add('error');
+    err.textContent = 'WRONG KEY! ACCESS DENIED!';
+    setTimeout(() => { inp.classList.remove('error'); }, 500);
+  }
+}
+
+document.getElementById('key-input').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') checkKey();
+});
+
+function loadQ(i) {
+  const q = QUESTIONS[i];
+  document.getElementById('q-num').textContent = `QUESTION ${i+1} OF ${QUESTIONS.length}`;
+  document.getElementById('q-text').textContent = q.q;
+  document.getElementById('btn-a').textContent = q.a;
+  document.getElementById('btn-b').textContent = q.b;
+  document.getElementById('btn-a').className = 'choice-btn';
+  document.getElementById('btn-b').className = 'choice-btn';
+  document.getElementById('btn-a').disabled = false;
+  document.getElementById('btn-b').disabled = false;
+  document.getElementById('stats-wrap').style.display = 'none';
+  document.getElementById('q-counter').innerHTML = `Q ${i+1} / ${QUESTIONS.length}<br>SCORE: ${score}`;
+  document.getElementById('prog-bar').style.width = `${Math.round(((i+1)/QUESTIONS.length)*100)}%`;
+
+  if (answered[i]) {
+    showStats(i, answered[i]);
+  }
+}
+
+function pick(choice) {
+  if (answered[current]) return;
+  playPick();
+  answered[current] = choice;
+  score++;
+  showStats(current, choice);
+}
+
+function showStats(i, choice) {
+  const q = QUESTIONS[i];
+  const btnA = document.getElementById('btn-a');
+  const btnB = document.getElementById('btn-b');
+  btnA.disabled = true;
+  btnB.disabled = true;
+  if (choice === 'a') btnA.classList.add('picked-a');
+  else btnB.classList.add('picked-b');
+
+  document.getElementById('stats-wrap').style.display = 'flex';
+  document.getElementById('stats-wrap').style.flexDirection = 'column';
+
+  const pA = q.sa;
+  const pB = q.sb;
+
+  setTimeout(() => {
+    document.getElementById('stat-fill-a').style.width = pA + '%';
+    document.getElementById('stat-fill-b').style.width = pB + '%';
+    document.getElementById('stat-fill-a').textContent = pA + '%';
+    document.getElementById('stat-fill-b').textContent = pB + '%';
+    document.getElementById('stat-a-label').textContent = q.a.split(' ').slice(0,2).join(' ');
+    document.getElementById('stat-b-label').textContent = q.b.split(' ').slice(0,2).join(' ');
+    const fakeVotes = Math.floor(Math.random() * 80000 + 20000);
+    document.getElementById('stat-votes').textContent = fakeVotes.toLocaleString() + ' VOTES';
+  }, 100);
+
+  document.getElementById('q-counter').innerHTML = `Q ${i+1} / ${QUESTIONS.length}<br>SCORE: ${score}`;
+}
+
+function nextQ() {
+  playClick();
+  if (current < QUESTIONS.length - 1) {
+    current++;
+    loadQ(current);
+  } else {
+    showEnd();
+  }
+}
+
+function prevQ() {
+  playClick();
+  if (current > 0) {
+    current--;
+    loadQ(current);
+  }
+}
+
+function skipQ() {
+  playClick();
+  if (current < QUESTIONS.length - 1) {
+    current++;
+    loadQ(current);
+  } else {
+    showEnd();
+  }
+}
+
+function showEnd() {
+  document.getElementById('game-screen').style.display = 'none';
+  const end = document.getElementById('end-screen');
+  end.style.display = 'flex';
+  end.style.flexDirection = 'column';
+  document.getElementById('end-score').innerHTML =
+    `YOU ANSWERED ${score} / ${QUESTIONS.length} QUESTIONS<br><br>` +
+    `THANKS FOR PLAYING WYR!<br><br>ADD US ON MYSPACE!`;
+  playSuccess();
+}
+
+function resetGame() {
+  playClick();
+  current = 0;
+  answered = [];
+  score = 0;
+  document.getElementById('end-screen').style.display = 'none';
+  document.getElementById('game-screen').style.display = 'flex';
+  document.getElementById('game-screen').style.flexDirection = 'column';
+  loadQ(0);
+}
+
+document.querySelectorAll('button').forEach(b => {
+  b.addEventListener('mouseenter', () => {
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.connect(g); g.connect(ctx.destination);
+      o.type = 'sine';
+      o.frequency.value = 1200;
+      g.gain.setValueAtTime(0.03, ctx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.04);
+      o.start(); o.stop(ctx.currentTime + 0.04);
+    } catch(e) {}
+  });
+});
+</script>
